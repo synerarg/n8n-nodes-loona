@@ -1,0 +1,13 @@
+{
+	"node": "@loona-crm/n8n-nodes-loona.loona",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Sales", "Productivity"],
+	"alias": ["CRM", "Contacts", "Clients", "Deals", "Pipeline", "Tasks"],
+	"resources": {
+		"credentialDocumentation": [
+			{ "url": "https://github.com/synerarg/n8n-nodes-loona#credentials" }
+		],
+		"primaryDocumentation": [{ "url": "https://github.com/synerarg/n8n-nodes-loona#readme" }]
+	}
+}

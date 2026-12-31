@@ -1,0 +1,123 @@
+{
+	"name": "Form to Loona contact and deal",
+	"nodes": [
+		{
+			"id": "note",
+			"name": "Read me",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				-40,
+				-220
+			],
+			"parameters": {
+				"content": "## Form to Loona\nSomeone fills in the form. Loona creates the contact, or updates it if the email already exists, and opens a deal in the first stage.\n\nThe token needs `contacts:write` and `pipeline:write`.",
+				"width": 560,
+				"height": 160
+			}
+		},
+		{
+			"id": "form",
+			"name": "Contact Form",
+			"type": "n8n-nodes-base.formTrigger",
+			"typeVersion": 2.2,
+			"position": [
+				0,
+				0
+			],
+			"webhookId": "loona-form",
+			"parameters": {
+				"formTitle": "Contact us",
+				"formFields": {
+					"values": [
+						{
+							"fieldLabel": "Name",
+							"requiredField": true
+						},
+						{
+							"fieldLabel": "Email",
+							"fieldType": "email",
+							"requiredField": true
+						},
+						{
+							"fieldLabel": "Message",
+							"fieldType": "textarea"
+						}
+					]
+				},
+				"options": {}
+			}
+		},
+		{
+			"id": "contact",
+			"name": "Create or Update Contact",
+			"type": "@loona-crm/n8n-nodes-loona.loona",
+			"typeVersion": 1,
+			"position": [
+				220,
+				0
+			],
+			"retryOnFail": true,
+			"parameters": {
+				"resource": "contact",
+				"operation": "upsert",
+				"email": "={{ $json.Email }}",
+				"fullName": "={{ $json.Name }}",
+				"additionalFields": {
+					"source": "formulario",
+					"notes": "={{ $json.Message }}"
+				}
+			}
+		},
+		{
+			"id": "deal",
+			"name": "Create Deal",
+			"type": "@loona-crm/n8n-nodes-loona.loona",
+			"typeVersion": 1,
+			"position": [
+				440,
+				0
+			],
+			"retryOnFail": true,
+			"parameters": {
+				"resource": "deal",
+				"operation": "create",
+				"title": "={{ $json.full_name }} (website form)",
+				"additionalFields": {
+					"contactId": {
+						"__rl": true,
+						"mode": "id",
+						"value": "={{ $json.id }}"
+					}
+				}
+			}
+		}
+	],
+	"connections": {
+		"Contact Form": {
+			"main": [
+				[
+					{
+						"node": "Create or Update Contact",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Create or Update Contact": {
+			"main": [
+				[
+					{
+						"node": "Create Deal",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	}
+}

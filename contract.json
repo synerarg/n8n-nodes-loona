@@ -1,0 +1,195 @@
+{
+	"resources": {
+		"contact": {
+			"path": "/contacts",
+			"required": ["full_name"],
+			"create": [
+				"email",
+				"phone",
+				"role_title",
+				"source",
+				"notes",
+				"gclid",
+				"fbclid",
+				"custom_fields"
+			],
+			"update": [
+				"full_name",
+				"email",
+				"phone",
+				"role_title",
+				"source",
+				"notes",
+				"gclid",
+				"fbclid",
+				"custom_fields"
+			],
+			"filters": ["search", "client_id", "source", "updated_since", "limit", "offset"],
+			"read": [
+				"id",
+				"full_name",
+				"email",
+				"phone",
+				"role_title",
+				"source",
+				"custom_fields",
+				"created_at",
+				"updated_at"
+			],
+			"options": {
+				"source": [
+					"instagram",
+					"whatsapp",
+					"google",
+					"referido",
+					"otro",
+					"prospeccion",
+					"formulario"
+				]
+			}
+		},
+		"client": {
+			"path": "/clients",
+			"required": ["name"],
+			"create": ["email", "phone", "status", "monthly_value", "notes", "website", "custom_fields"],
+			"update": [
+				"name",
+				"email",
+				"phone",
+				"status",
+				"monthly_value",
+				"notes",
+				"website",
+				"contact_name",
+				"services",
+				"owner_member_id",
+				"next_action_at",
+				"next_action_note",
+				"custom_fields"
+			],
+			"filters": ["search", "status", "updated_since", "limit", "offset"],
+			"read": [
+				"id",
+				"name",
+				"email",
+				"phone",
+				"status",
+				"monthly_value",
+				"owner_member_id",
+				"custom_fields",
+				"created_at",
+				"updated_at"
+			],
+			"options": { "status": ["activo", "inactivo", "perdido"] }
+		},
+		"deal": {
+			"path": "/pipeline",
+			"required": ["title"],
+			"create": [
+				"stage",
+				"client_id",
+				"contact_id",
+				"owner_member_id",
+				"amount",
+				"expected_close_date",
+				"notes",
+				"custom_fields"
+			],
+			"update": [
+				"title",
+				"stage",
+				"client_id",
+				"contact_id",
+				"owner_member_id",
+				"amount",
+				"expected_close_date",
+				"notes",
+				"custom_fields"
+			],
+			"filters": ["search", "stage", "updated_since", "limit", "offset"],
+			"read": [
+				"id",
+				"title",
+				"stage",
+				"amount",
+				"expected_close_date",
+				"client_id",
+				"contact_id",
+				"owner_member_id",
+				"custom_fields",
+				"updated_at"
+			],
+			"options": {}
+		},
+		"task": {
+			"path": "/tasks",
+			"required": ["title"],
+			"create": [
+				"description",
+				"status",
+				"priority",
+				"blocked_reason",
+				"due_at",
+				"assignee_member_ids",
+				"links"
+			],
+			"update": [
+				"title",
+				"description",
+				"status",
+				"priority",
+				"blocked_reason",
+				"due_at",
+				"assignee_member_ids",
+				"links"
+			],
+			"filters": [
+				"search",
+				"status",
+				"priority",
+				"assignee_member_ids",
+				"updated_since",
+				"limit",
+				"offset"
+			],
+			"read": [
+				"id",
+				"title",
+				"status",
+				"priority",
+				"due_at",
+				"completed_at",
+				"assignees",
+				"linked_records",
+				"created_at",
+				"updated_at"
+			],
+			"options": {
+				"status": ["todo", "in_progress", "done", "blocked"],
+				"priority": ["low", "medium", "high", "urgent"]
+			}
+		},
+		"customObject": {
+			"path": "/modules/{slug}/records",
+			"required": ["title"],
+			"create": ["stage", "values"],
+			"update": ["title", "stage", "values"],
+			"filters": ["search", "stage", "updated_since", "limit", "cursor"],
+			"read": ["id", "title", "stage", "values", "created_at", "updated_at"],
+			"options": {}
+		}
+	},
+	"event": {
+		"path": "/events",
+		"send": ["event", "payload", "deal_id", "contact_id", "client_id"],
+		"read": ["key", "label", "fields"]
+	},
+	"lookups": {
+		"/me": [],
+		"/custom-fields": ["id", "label", "field_type", "options", "locked"],
+		"/members": ["id", "name", "email"],
+		"/modules": ["slug", "kind", "name_plural", "stages"],
+		"/modules/{slug}": ["stages", "attributes"],
+		"/pipeline/stages": ["key", "label"]
+	}
+}

@@ -1,0 +1,84 @@
+{
+	"name": "Onboarding task for each new Loona client",
+	"nodes": [
+		{
+			"id": "note",
+			"name": "Read me",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				-40,
+				-220
+			],
+			"parameters": {
+				"content": "## Onboarding tasks\nWhen a client is created in Loona, this adds a task linked to that client, due in two days.\n\nThe token needs `clients:read` and `tasks:write`.",
+				"width": 560,
+				"height": 160
+			}
+		},
+		{
+			"id": "trigger",
+			"name": "New Client",
+			"type": "@loona-crm/n8n-nodes-loona.loonaTrigger",
+			"typeVersion": 1,
+			"position": [
+				0,
+				0
+			],
+			"parameters": {
+				"pollTimes": {
+					"item": [
+						{
+							"mode": "everyMinute"
+						}
+					]
+				},
+				"event": "client.created"
+			}
+		},
+		{
+			"id": "task",
+			"name": "Create Onboarding Task",
+			"type": "@loona-crm/n8n-nodes-loona.loona",
+			"typeVersion": 1,
+			"position": [
+				220,
+				0
+			],
+			"retryOnFail": true,
+			"parameters": {
+				"resource": "task",
+				"operation": "create",
+				"title": "=Welcome call with {{ $json.name }}",
+				"additionalFields": {
+					"priority": "high",
+					"dueAt": "={{ $now.plus({ days: 2 }).startOf('day').toISO() }}",
+					"links": {
+						"records": [
+							{
+								"entity": "client",
+								"recordId": "={{ $json.id }}"
+							}
+						]
+					}
+				}
+			}
+		}
+	],
+	"connections": {
+		"New Client": {
+			"main": [
+				[
+					{
+						"node": "Create Onboarding Task",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	}
+}
