@@ -1,0 +1,46 @@
+# Stages the package on npm for every version tag, with a provenance statement, as n8n requires.
+#
+# The version goes live when a maintainer approves it on npmjs.com, under "Staged Packages", with their second factor.
+#
+# The first version needs the NPM_TOKEN secret, a granular token with read and write access. Once the package exists, add
+# this workflow as its Trusted Publisher on npmjs.com and delete the secret: npm then uses the OIDC token of GitHub.
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+concurrency:
+  group: publish
+
+jobs:
+  publish:
+    name: Stage on npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No npm cache: what gets published is installed from scratch.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 'lts/*'
+      - name: Check that the tag matches the version
+        run: test "$GITHUB_REF_NAME" = "$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Stage
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"; fi
+          npm stage publish --provenance --access public
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # Lets the package through the `prepublishOnly` guard of the n8n tool.
+          RELEASE_MODE: 'true'
