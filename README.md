@@ -60,7 +60,7 @@ For real-time events, such as a deal won, create a webhook in Loona under **Sett
 
 ## Usage
 
-**Custom attributes.** The attributes your workspace added appear by name under **Custom Attributes**. An attribute you leave empty is not sent. Formulas, rollups and the relations of contacts, clients and deals cannot be written through the API, so they are not listed.
+**Custom attributes.** The attributes your workspace added appear by name under **Values to Send**. An attribute you leave empty is not sent. Formulas, rollups and the relations of contacts, clients and deals cannot be written through the API, so they are not listed.
 
 **Retries.** With **Retry On Fail**, a create that already reached Loona returns the same record instead of a duplicate. Running the whole workflow again does create another record: to avoid it with contacts, use **Create or Update**. Sending an event has no such protection.
 
