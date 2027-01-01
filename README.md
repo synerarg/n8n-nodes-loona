@@ -2,7 +2,7 @@
 
 This is an n8n community node. It lets you use [Loona](https://loona.com.ar/en) in your n8n workflows.
 
-Loona is a CRM for small businesses: contacts, clients, a sales pipeline, tasks and the custom objects each team creates.
+Loona is a CRM for small businesses: contacts, clients, a sales pipeline and tasks.
 
 [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/sustainable-use-license/) workflow automation platform.
 
@@ -28,7 +28,6 @@ The token works with the access of the person who created it. It never needs the
 | Client | `clients:write` or `clients:read` |
 | Deal | `pipeline:write` or `pipeline:read` |
 | Task | `tasks:write` or `tasks:read` |
-| Custom Object | `modules:write` or `modules:read` |
 | Event | `events:write` |
 | The custom attributes of contacts, clients and deals | `custom_fields:read` |
 | The list of people, to pick an owner or an assignee | `tasks:read` |
@@ -39,7 +38,6 @@ The token works with the access of the person who created it. It never needs the
 | --- | --- |
 | Client | Create, Get, Get Many, Update |
 | Contact | Create, Create or Update (by email), Get, Get Many, Update |
-| Custom Object | Create, Get, Get Many, Update records of an object your workspace created |
 | Deal | Create, Get, Get Many, Update |
 | Event | Send a custom event, which starts a workflow in Loona |
 | Task | Create, Get, Get Many, Update |
@@ -98,7 +96,7 @@ npm run dev   # n8n with the node on localhost:5678, needs Docker
 
 `contract.json` lists what the node sends to the API and reads from it. `node scripts/check-contract.mjs` compares it with the API in production, and the Loona repository keeps a copy with its own test.
 
-The node is programmatic, not declarative, because it translates API errors by code, pages lists in two ways, sends an idempotency key built from the execution and loads the custom attributes at runtime.
+The node is programmatic, not declarative, because it translates API errors by code, sends an idempotency key built from the execution and loads the custom attributes at runtime.
 
 ## License
 

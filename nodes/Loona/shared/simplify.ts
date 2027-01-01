@@ -49,7 +49,6 @@ export const SIMPLE_FIELDS: Record<string, string[]> = {
 		'created_at',
 		'updated_at',
 	],
-	customObject: ['id', 'title', 'stage', 'values', 'created_at', 'updated_at'],
 };
 
 export function simplify(resource: string, record: IDataObject): IDataObject {

@@ -11,27 +11,18 @@ import { jsonParse, NodeApiError, NodeConnectionTypes, NodeOperationError } from
 
 import { clientDescription } from './descriptions/client';
 import { contactDescription } from './descriptions/contact';
-import { customObjectDescription } from './descriptions/customObject';
 import { dealDescription } from './descriptions/deal';
 import { eventDescription } from './descriptions/event';
 import { taskDescription } from './descriptions/task';
-import {
-	attributeValues,
-	getCustomFields,
-	getEventFields,
-	getObjectAttributes,
-} from './shared/attributes';
+import { attributeValues, getCustomFields, getEventFields } from './shared/attributes';
 import { idempotencyKey } from './shared/idempotency';
 import {
 	getMembers,
 	searchClients,
 	searchContacts,
-	searchCustomObjects,
 	searchDeals,
 	searchEvents,
 	searchMembers,
-	searchObjectRecords,
-	searchObjectStages,
 	searchStages,
 	searchTasks,
 } from './shared/search';
@@ -45,22 +36,11 @@ const RESOURCES: Record<string, { path: string; id: string; name: string; apiNam
 	client: { path: '/clients', id: 'clientId', name: 'name', apiName: 'name' },
 	deal: { path: '/pipeline', id: 'dealId', name: 'title', apiName: 'title' },
 	task: { path: '/tasks', id: 'taskId', name: 'title', apiName: 'title' },
-	customObject: { path: '/modules', id: 'recordId', name: 'title', apiName: 'title' },
 };
 
 function textParameter(context: IExecuteFunctions, name: string, itemIndex: number): string {
 	const value = context.getNodeParameter(name, itemIndex, '', { extractValue: true });
 	return String(value ?? '').trim();
-}
-
-function recordsPath(context: IExecuteFunctions, resource: string, itemIndex: number): string {
-	const { path } = RESOURCES[resource];
-	if (resource !== 'customObject') return path;
-	const slug = textParameter(context, 'customObject', itemIndex);
-	if (!slug) {
-		throw new NodeOperationError(context.getNode(), 'Pick a custom object', { itemIndex });
-	}
-	return `${path}/${pathSegment(slug)}/records`;
 }
 
 /** The body of a create or an update. */
@@ -99,9 +79,7 @@ function recordBody(
 			| ResourceMapperValue
 			| undefined;
 		const values = attributeValues(mapped, options);
-		if (Object.keys(values).length > 0) {
-			body[resource === 'customObject' ? 'values' : 'custom_fields'] = values;
-		}
+		if (Object.keys(values).length > 0) body.custom_fields = values;
 	}
 	return body;
 }
@@ -155,7 +133,7 @@ async function runOperation(
 			itemIndex,
 		});
 	}
-	const path = recordsPath(context, resource, itemIndex);
+	const { path } = RESOURCES[resource];
 
 	if (operation === 'create' || operation === 'upsert') {
 		const body = recordBody(context, resource, operation, itemIndex);
@@ -186,7 +164,6 @@ async function runOperation(
 			{ path, qs: filters, itemIndex },
 			{
 				max: returnAll ? undefined : (context.getNodeParameter('limit', itemIndex) as number),
-				paging: resource === 'customObject' ? 'cursor' : 'offset',
 			},
 		);
 		const isSimple = context.getNodeParameter('simplify', itemIndex) as boolean;
@@ -224,8 +201,7 @@ async function runOperation(
 }
 
 /**
- * Programmatic rather than declarative: API errors are translated by code, lists page in two ways (offset and cursor),
- * creations carry an idempotency key built from the execution, and the custom attributes are only known at runtime.
+ * Programmatic rather than declarative: API errors are translated by code, creations carry an idempotency key built from the execution, and the custom attributes are only known at runtime.
  */
 export class Loona implements INodeType {
 	description: INodeTypeDescription = {
@@ -235,8 +211,7 @@ export class Loona implements INodeType {
 		group: ['output'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description:
-			'Create, update and find contacts, clients, deals, tasks and custom objects in Loona',
+		description: 'Create, update and find contacts, clients, deals and tasks in Loona',
 		defaults: { name: 'Loona' },
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
@@ -251,7 +226,6 @@ export class Loona implements INodeType {
 				options: [
 					{ name: 'Client', value: 'client' },
 					{ name: 'Contact', value: 'contact' },
-					{ name: 'Custom Object', value: 'customObject' },
 					{ name: 'Deal', value: 'deal' },
 					{ name: 'Event', value: 'event' },
 					{ name: 'Task', value: 'task' },
@@ -262,7 +236,6 @@ export class Loona implements INodeType {
 			...clientDescription,
 			...dealDescription,
 			...taskDescription,
-			...customObjectDescription,
 			...eventDescription,
 		],
 	};
@@ -272,16 +245,13 @@ export class Loona implements INodeType {
 		listSearch: {
 			searchClients,
 			searchContacts,
-			searchCustomObjects,
 			searchDeals,
 			searchEvents,
 			searchMembers,
-			searchObjectRecords,
-			searchObjectStages,
 			searchStages,
 			searchTasks,
 		},
-		resourceMapping: { getCustomFields, getEventFields, getObjectAttributes },
+		resourceMapping: { getCustomFields, getEventFields },
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {

@@ -10,7 +10,7 @@ import type {
 import { jsonParse } from 'n8n-workflow';
 
 import { loadMembers } from './search';
-import { loonaRequest, pathSegment } from './transport';
+import { loonaRequest } from './transport';
 import { locatorValue, toDay, toInstant, toList } from './values';
 
 interface Attribute {
@@ -146,48 +146,6 @@ export async function getCustomFields(this: ILoadOptionsFunctions): Promise<Reso
 				? field.options.map((option) => ({ name: option, value: option }))
 				: [],
 			multi: false,
-		}));
-	return {
-		fields: (await withMembers(this, attributes)).map(toMapperField),
-		emptyFieldsNotice: 'This object has no custom attributes in Loona',
-	};
-}
-
-interface ObjectAttribute {
-	key: string;
-	id: string | null;
-	type: string;
-	label: string;
-	required: boolean;
-	options: Array<{ value: string; label: string }>;
-	relation: { multi: boolean; mirror: boolean } | null;
-}
-
-/** The attributes of the chosen custom object. */
-export async function getObjectAttributes(
-	this: ILoadOptionsFunctions,
-): Promise<ResourceMapperFields> {
-	const slug = String(
-		locatorValue(this.getNodeParameter('customObject', undefined, { extractValue: true })) ?? '',
-	);
-	if (!slug) return { fields: [], emptyFieldsNotice: 'Pick a custom object first' };
-
-	const isCreate = this.getNodeParameter('operation') === 'create';
-	const { data } = await loonaRequest<{ attributes: ObjectAttribute[] }>(this, {
-		path: `/modules/${pathSegment(slug)}`,
-	});
-	const attributes = data.attributes
-		// Built-in attributes (`id: null`) such as the name and the stage have their own fields.
-		.filter(({ id, type, relation }) => id !== null && !COMPUTED.has(type) && !relation?.mirror)
-		.map<Attribute>((attribute) => ({
-			key: attribute.key,
-			label: attribute.label,
-			type: attribute.type,
-			required: isCreate && attribute.required,
-			options: PICK_ONE.has(attribute.type)
-				? attribute.options.map(({ value, label }) => ({ name: label, value }))
-				: [],
-			multi: attribute.relation?.multi ?? false,
 		}));
 	return {
 		fields: (await withMembers(this, attributes)).map(toMapperField),

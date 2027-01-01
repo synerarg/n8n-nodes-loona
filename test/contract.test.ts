@@ -21,9 +21,7 @@ function fieldsOf(resource: string, operation: string, collection: string): INod
 }
 
 const mapperField = (resource: string, operation: string) =>
-	shown(resource, operation).some(({ type }) => type === 'resourceMapper')
-		? [resource === 'customObject' ? 'values' : 'custom_fields']
-		: [];
+	shown(resource, operation).some(({ type }) => type === 'resourceMapper') ? ['custom_fields'] : [];
 
 describe('contract.json says what the node sends and reads', () => {
 	it.each(Object.entries(contract.resources))('%s', (resource, expected) => {
@@ -36,8 +34,9 @@ describe('contract.json says what the node sends and reads', () => {
 		expect([...names('update', 'updateFields'), ...mapperField(resource, 'update')].sort()).toEqual(
 			[...expected.update].sort(),
 		);
-		const paging = resource === 'customObject' ? ['limit', 'cursor'] : ['limit', 'offset'];
-		expect([...names('getAll', 'filters'), ...paging].sort()).toEqual([...expected.filters].sort());
+		expect([...names('getAll', 'filters'), 'limit', 'offset'].sort()).toEqual(
+			[...expected.filters].sort(),
+		);
 		expect(SIMPLE_FIELDS[resource]).toEqual(expected.read);
 		expect(expected.read.length).toBeLessThanOrEqual(10);
 

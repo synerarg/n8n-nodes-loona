@@ -1,7 +1,7 @@
 {
 	"name": "@loona-crm/n8n-nodes-loona",
 	"version": "1.0.0",
-	"description": "n8n community node for Loona, the CRM for small businesses: contacts, clients, deals, tasks and custom objects",
+	"description": "n8n community node for Loona, the CRM for small businesses: contacts, clients, deals and tasks",
 	"license": "MIT",
 	"homepage": "https://github.com/synerarg/n8n-nodes-loona#readme",
 	"keywords": [

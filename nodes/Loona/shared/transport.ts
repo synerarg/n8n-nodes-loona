@@ -23,7 +23,7 @@ export interface LoonaRequest {
 
 export interface LoonaResponse<T = IDataObject> {
 	data: T;
-	pagination?: { total?: number; limit: number; offset?: number; next_cursor?: string | null };
+	pagination?: { total?: number; limit: number; offset?: number };
 	[key: string]: unknown;
 }
 
@@ -72,32 +72,27 @@ export async function loonaRequest<T = IDataObject>(
 	return (await loonaRequestWithTime<T>(context, request)).response;
 }
 
-/** Reads a list until `max` records. Custom objects page with a cursor and the rest with an offset. */
+/** Reads a list until `max` records. */
 export async function loonaRequestAll(
 	context: LoonaContext,
 	request: LoonaRequest,
-	options: { max?: number; paging: 'offset' | 'cursor' },
+	options: { max?: number } = {},
 ): Promise<IDataObject[]> {
 	const max = options.max ?? Number.POSITIVE_INFINITY;
 	const byId = new Map<unknown, IDataObject>();
 	let offset = 0;
-	let cursor: string | undefined;
 
 	while (byId.size < max) {
 		const limit = Math.min(PAGE_SIZE, max - byId.size);
-		const position: IDataObject =
-			options.paging === 'cursor' ? (cursor ? { cursor } : {}) : { offset };
 		const page = await loonaRequest<IDataObject[]>(context, {
 			...request,
-			qs: { ...request.qs, limit, ...position },
+			qs: { ...request.qs, limit, offset },
 		});
 		// A record created while reading shifts the pages and shows up twice.
 		for (const row of page.data) byId.set(row.id ?? byId.size, row);
 
 		offset += page.data.length;
-		cursor = page.pagination?.next_cursor ?? undefined;
-		const isLast = options.paging === 'cursor' ? !cursor : page.data.length < limit;
-		if (isLast) break;
+		if (page.data.length < limit) break;
 	}
 	return [...byId.values()].slice(0, max);
 }

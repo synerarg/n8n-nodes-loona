@@ -168,15 +168,6 @@
 				"status": ["todo", "in_progress", "done", "blocked"],
 				"priority": ["low", "medium", "high", "urgent"]
 			}
-		},
-		"customObject": {
-			"path": "/modules/{slug}/records",
-			"required": ["title"],
-			"create": ["stage", "values"],
-			"update": ["title", "stage", "values"],
-			"filters": ["search", "stage", "updated_since", "limit", "cursor"],
-			"read": ["id", "title", "stage", "values", "created_at", "updated_at"],
-			"options": {}
 		}
 	},
 	"event": {
@@ -188,8 +179,6 @@
 		"/me": [],
 		"/custom-fields": ["id", "label", "field_type", "options", "locked"],
 		"/members": ["id", "name", "email"],
-		"/modules": ["slug", "kind", "name_plural", "stages"],
-		"/modules/{slug}": ["stages", "attributes"],
 		"/pipeline/stages": ["key", "label"]
 	}
 }

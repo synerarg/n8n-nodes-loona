@@ -2,11 +2,7 @@ import type { IDataObject } from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
 
 import { Loona } from '../nodes/Loona/Loona.node';
-import {
-	attributeValues,
-	getCustomFields,
-	getObjectAttributes,
-} from '../nodes/Loona/shared/attributes';
+import { attributeValues, getCustomFields } from '../nodes/Loona/shared/attributes';
 import { toDay, toInstant } from '../nodes/Loona/shared/values';
 import { fakeContext, type FakeReply, type FakeRequest } from './context';
 
@@ -184,33 +180,6 @@ describe('get many', () => {
 		expect(items).toHaveLength(250);
 		expect(context.requests).toHaveLength(3);
 	});
-
-	it('follows the cursor in custom objects and stops at the limit', async () => {
-		const context = fakeContext({
-			parameters: {
-				resource: 'customObject',
-				operation: 'getAll',
-				customObject: pick('cars'),
-				returnAll: false,
-				limit: 150,
-				simplify: true,
-				filters: {},
-			},
-			reply: ({ qs }) => ({
-				body: {
-					data: qs?.cursor ? rows(100, 100 + Number(qs.limit)) : rows(0, 100),
-					pagination: { limit: 100, next_cursor: 'next' },
-				},
-			}),
-		});
-		const [items] = await node.execute.call(context);
-		expect(items).toHaveLength(150);
-		expect(context.requests.map(({ url }: FakeRequest) => url)).toEqual([
-			'/modules/cars/records',
-			'/modules/cars/records',
-		]);
-		expect(context.requests[1].qs).toEqual({ limit: 50, cursor: 'next' });
-	});
 });
 
 describe('errors', () => {
@@ -301,32 +270,6 @@ describe('custom attributes', () => {
 		expect(await load(members)).toMatchObject({ type: 'options', displayName: 'a' });
 		const denied = { status: 403, body: { error: 'insufficient_scope' } };
 		expect(await load(denied)).toMatchObject({ type: 'string', displayName: 'a (member ID)' });
-	});
-
-	it('leaves the built-in attributes of a custom object to their own fields', async () => {
-		const attribute = { label: 'x', required: true, options: [], relation: null };
-		const context = fakeContext({
-			parameters: { operation: 'create', customObject: pick('cars') },
-			reply: () => ({
-				body: {
-					data: {
-						attributes: [
-							{ ...attribute, id: null, key: 'title', type: 'text' },
-							{ ...attribute, id: '1', key: 'color', type: 'text' },
-							{
-								...attribute,
-								id: '2',
-								key: 'back',
-								type: 'record',
-								relation: { multi: true, mirror: true },
-							},
-						],
-					},
-				},
-			}),
-		});
-		const { fields } = await getObjectAttributes.call(context);
-		expect(fields).toMatchObject([{ id: 'color::text', required: true }]);
 	});
 
 	it('reads the lists, objects and booleans that n8n hands over as text', () => {
